@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notion TTRPG Dice Roller</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #37352f;
+            --border-color: #e9e9e6;
+            --card-bg: #f7f7f5;
+            --primary-color: #2eaadc;
+            --accent-color: #a44bcf;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #191919;
+                --text-color: #ffffef;
+                --border-color: #2f2f2f;
+                --card-bg: #202020;
+                --primary-color: #2eaadc;
+                --accent-color: #d08df0;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 18px;
+            color: var(--text-color);
+            letter-spacing: 0.5px;
+        }
+
+        /* Large Dynamic Total Board */
+        .result-display {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .total-number {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--primary-color);
+            line-height: 1;
+        }
+
+        .roll-breakdown {
+            font-size: 12px;
+            color: #888;
+            margin-top: 6px;
+            font-family: monospace;
+        }
+
+        /* Interactive Grid of Polyhedrals */
+        .dice-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .dice-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 6px;
+            padding: 12px 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dice-btn:hover {
+            background: var(--border-color);
+            transform: translateY(-2px);
+        }
+
+        .dice-btn:active {
+            transform: translateY(0);
+        }
+
+        /* CSS Kinetic Shake Physics Keyframes */
+        @keyframes tumbleBlur {
+            0% { transform: scale(1) rotate(0deg); filter: blur(0px); }
+            20% { transform: scale(1.1) rotate(-15deg) translateX(-4px); filter: blur(2px); }
+            40% { transform: scale(0.9) rotate(25deg) translateY(6px); filter: blur(3px); }
+            60% { transform: scale(1.15) rotate(-30deg) translateX(5px); filter: blur(2px); }
+            80% { transform: scale(0.95) rotate(15deg) translateY(-2px); filter: blur(1px); }
+            100% { transform: scale(1) rotate(0deg); filter: blur(0px); }
+        }
+
+        .tumbling {
+            animation: tumbleBlur 0.4s ease-in-out;
+        }
+
+        /* Dynamic Shape Outlines for 2D Dice Accents */
+        .die-icon {
+            font-size: 20px;
+            color: var(--accent-color);
+        }
+
+        .clear-btn {
+            background: transparent;
+            border: 1px dashed var(--border-color);
+            color: #888;
+            width: 100%;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .clear-btn:hover {
+            color: var(--text-color);
+            border-color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎲 Virtual Dice Tray</h2>
+    
+    <div class="result-display" id="display-tray">
+        <div class="total-number" id="total-output">0</div>
+        <div class="roll-breakdown" id="breakdown-output">Select a die to roll</div>
+    </div>
+
+    <div class="dice-grid">
+        <button class="dice-btn" onclick="rollDie(4)">
+            <span class="die-icon">🔺</span><span>D4</span>
+        </button>
+        <button class="dice-btn" onclick="rollDie(6)">
+            <span class="die-icon">🟩</span><span>D6</span>
+        </button>
+        <button class="dice-btn" onclick="rollDie(8)">
+            <span class="die-icon">💎</span><span>D8</span>
+        </button>
+        <button class="dice-btn" onclick="rollDie(10)">
+            <span class="die-icon">🔷</span><span>D10</span>
+        </button>
+        <button class="dice-btn" onclick="rollDie(12)">
+            <span class="die-icon">🛑</span><span>D12</span>
+        </button>
+        <button class="dice-btn" onclick="rollDie(20)">
+            <span class="die-icon">⚔️</span><span>D20</span>
+        </button>
+        <button class="dice-btn" onclick="rollDie(100)">
+            <span class="die-icon">💯</span><span>D100</span>
+        </button>
+        <button class="dice-btn" onclick="rollAdvantage()">
+            <span class="die-icon">🔥</span><span>Adv d20</span>
+        </button>
+    </div>
+
+    <button class="clear-btn" onclick="resetTray()">Clear Tray</button>
+</div>
+
+<script>
+    const displayTray = document.getElementById('display-tray');
+    const totalOutput = document.getElementById('total-output');
+    const breakdownOutput = document.getElementById('breakdown-output');
+
+    function triggerPhysicsAnimation() {
+        // Force the display window to trigger a heavy physics tumble shake
+        displayTray.classList.remove('tumbling');
+        void displayTray.offsetWidth; // Explictly reset DOM animation cache state
+        displayTray.classList.add('tumbling');
+    }
+
+    function rollDie(sides) {
+        triggerPhysicsAnimation();
+
+        // Generate RNG Roll
+        const result = Math.floor(Math.random() * sides) + 1;
+
+        // Output results immediately alongside the animation snap
+        setTimeout(() => {
+            totalOutput.innerText = result;
+            breakdownOutput.innerText = `Rolled 1d${sides}`;
+            
+            // Critical indicator styling modifications
+            if (sides === 20 && result === 20) {
+                breakdownOutput.innerText = "🔥 CRITICAL SUCCESS! (1d20)";
+            } else if (sides === 20 && result === 1) {
+                breakdownOutput.innerText = "💀 CRITICAL FAILURE! (1d20)";
+            }
+        }, 150);
+    }
+
+    function rollAdvantage() {
+        triggerPhysicsAnimation();
+
+        const roll1 = Math.floor(Math.random() * 20) + 1;
+        const roll2 = Math.floor(Math.random() * 20) + 1;
+        const highest = Math.max(roll1, roll2);
+
+        setTimeout(() => {
+            totalOutput.innerText = highest;
+            breakdownOutput.innerText = `Advantage: Picked highest of [${roll1}, ${roll2}]`;
+        }, 150);
+    }
+
+    function resetTray() {
+        totalOutput.innerText = "0";
+        breakdownOutput.innerText = "Select a die to roll";
+        displayTray.classList.remove('tumbling');
+    }
+</script>
+
+</body>
+</html>
